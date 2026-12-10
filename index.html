@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#120e16">
+  <title>Poker Night</title>
+  <link rel="stylesheet" href="styles/tv.css">
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>Poker Night needs JavaScript. Use Chrome or Edge.</noscript>
+
+  <!-- Classic scripts, relative paths, nothing from the network. The order matters. -->
+  <script src="vendor/vue.global.prod.js"></script>
+
+  <!-- core: money, blinds, schema, payouts, night, settle, season, lock (the order a test pins) -->
+  <script src="src/core/money.js"></script>
+  <script src="src/core/blinds.js"></script>
+  <script src="src/core/schema.js"></script>
+  <script src="src/core/payouts.js"></script>
+  <script src="src/core/night.js"></script>
+  <script src="src/core/settle.js"></script>
+  <script src="src/core/season.js"></script>
+  <script src="src/core/lock.js"></script>
+
+  <!-- shell: browser glue -->
+  <script src="src/shell/format.js"></script>
+  <script src="src/shell/storage.js"></script>
+  <script src="src/shell/photos.js"></script>
+  <script src="src/shell/camera.js"></script>
+  <script src="src/shell/backup.js"></script>
+  <script src="src/shell/store.js"></script>
+  <script src="src/shell/nav.js"></script>
+  <script src="src/shell/tabguard.js"></script>
+  <script src="src/shell/clockdriver.js"></script>
+
+  <!-- ui: Vue components, then the start-up file -->
+  <script src="src/ui/BlindTable.js"></script>
+  <script src="src/ui/NavBar.js"></script>
+  <script src="src/ui/Avatar.js"></script>
+  <script src="src/ui/StatusBar.js"></script>
+  <script src="src/ui/Setup.js"></script>
+  <script src="src/ui/ClockPanel.js"></script>
+  <script src="src/ui/PlayerCard.js"></script>
+  <script src="src/ui/ChipEditor.js"></script>
+  <script src="src/ui/CameraStep.js"></script>
+  <script src="src/ui/PhotoPanel.js"></script>
+  <script src="src/ui/AddPlayer.js"></script>
+  <script src="src/ui/LedgerDrawer.js"></script>
+  <script src="src/ui/ReopenBanner.js"></script>
+  <script src="src/ui/Table.js"></script>
+  <script src="src/ui/Reconcile.js"></script>
+  <script src="src/ui/PayoutEditor.js"></script>
+  <script src="src/ui/BackupBeforeClose.js"></script>
+  <script src="src/ui/Close.js"></script>
+  <script src="src/ui/BackupPrompt.js"></script>
+  <script src="src/ui/ReopenPanel.js"></script>
+  <script src="src/ui/Settle.js"></script>
+  <script src="src/ui/Season.js"></script>
+  <script src="src/ui/BackupCard.js"></script>
+  <script src="src/ui/RestorePanel.js"></script>
+  <script src="src/ui/Settings.js"></script>
+  <script src="src/ui/App.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

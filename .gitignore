@@ -1,0 +1,28 @@
+# Dependencies (there are none, but npm may create this)
+node_modules/
+
+# Backups downloaded from the app contain real names and photos: never in the repo
+backups/
+*backup*.json
+pokernight-backup*
+
+# Photos of the players: never in the repo
+photos/
+*.photo.*
+
+# Throwaway spike files (B3)
+spike.html
+spike*.html
+spike/
+
+# Local-only files
+*.local.*
+.env
+browser-notes.md
+
+# Editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
