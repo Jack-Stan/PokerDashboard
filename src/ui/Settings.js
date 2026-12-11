@@ -1,7 +1,8 @@
 /*
- * Settings.js - the settings screen: sound on or off and a sound test, the TV margin, the page address (with a
- * warning when it is not the address the data was saved under), backup and restore (BackupCard.js, and the
- * restore panel RestorePanel.js over the screen), and Erase Everything behind a typed confirmation.
+ * Settings.js - the settings screen: the colour theme (a row of swatches in the header), sound on or off and a sound
+ * test, the TV margin, the page address (with a warning when it is not the address the data was saved under), backup
+ * and restore (BackupCard.js, and the restore panel RestorePanel.js over the screen), and Erase Everything behind a
+ * typed confirmation.
  *
  * Every change goes through PN.store (display preferences, or the core's ERASE_ALL). Nothing is computed here.
  */
@@ -41,6 +42,12 @@
       }
       function testSound() {
         PN.clockdriver.testBeep();
+      }
+
+      // The colour theme: one button per theme, each drawn in its own colours (the swatch), applied at once.
+      var themes = PN.theme.THEMES;
+      function chooseTheme(id) {
+        store.setPrefs({ theme: id });
       }
 
       var here = PN.nav.currentAddress();
@@ -87,6 +94,8 @@
         sound: sound,
         toggleSound: toggleSound,
         testSound: testSound,
+        themes: themes,
+        chooseTheme: chooseTheme,
         nudge: store.nudgeTvMargin,
         here: here,
         saved: saved,
@@ -102,7 +111,12 @@
     },
     template:
       '<section class="screen settings-screen" aria-label="Settings">' +
-      '<header class="topbar"><h1 class="title screen-title" tabindex="-1">Settings</h1></header>' +
+      '<header class="topbar"><h1 class="title screen-title" tabindex="-1">Settings</h1><span class="spacer"></span>' +
+      '<div class="theme-picker" role="group" aria-labelledby="set-theme">' +
+      '<span id="set-theme" class="label">Theme</span>' +
+      '<button v-for="t in themes" :key="t.id" class="swatch" type="button" :data-swatch="t.id" :data-act="\'theme-\' + t.id" :aria-pressed="s.prefs.theme === t.id ? \'true\' : \'false\'" @click="chooseTheme(t.id)">' +
+      '<span class="swatch-chip" aria-hidden="true"></span><span class="swatch-name">{{ t.name }}</span></button>' +
+      '</div></header>' +
       '<div class="settings-main" :inert="restoring ? \'\' : null">' +
       '<div class="settings-col">' +
       '<section class="card set-card" aria-labelledby="set-sound" data-card="sound">' +

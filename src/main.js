@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
   var needed = ['Vue', 'PN'];
-  var parts = ['money', 'blinds', 'schema', 'payouts', 'night', 'settle', 'season', 'lock', 'format', 'storage', 'photos', 'camera', 'backup', 'store', 'nav', 'tabguard', 'clockdriver', 'ui'];
+  var parts = ['money', 'blinds', 'schema', 'payouts', 'night', 'settle', 'season', 'lock', 'theme', 'format', 'storage', 'photos', 'camera', 'backup', 'store', 'nav', 'tabguard', 'clockdriver', 'ui'];
   var missing = needed.filter(function (n) { return !global[n]; });
   if (!missing.length) {
     missing = parts.filter(function (p) { return !global.PN[p]; }).map(function (p) { return 'PN.' + p; });

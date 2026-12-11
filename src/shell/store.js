@@ -219,7 +219,9 @@
     next.soundOn = !!next.soundOn;
     if (typeof next.address !== 'string' || next.address.length > 500) next.address = '';
     if (!Number.isSafeInteger(next.lastBackupAt) || next.lastBackupAt < 0) next.lastBackupAt = 0; // when a backup file was last downloaded or restored (backup.js)
+    if (!PN.theme.valid(next.theme)) next.theme = PN.theme.DEFAULT; // the colour theme (theme.js); an unknown name is the default
     state.prefs = next;
+    PN.theme.apply(next.theme); // on screen first, then saved: the change shows at once even if the save is refused
     PN.storage.savePrefs(next);
   }
 
