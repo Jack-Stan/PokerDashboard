@@ -82,16 +82,19 @@
     return JSON.parse(JSON.stringify(value));
   }
 
-  /** A blind table checked and copied: [{sb, bb}] with whole positive numbers, or null if it is not one. */
+  /** A blind table checked and copied: [{sb, bb}] with positive finite numbers (up to 2 decimals), or null if it is not one. */
   function cleanBlinds(value) {
     if (!Array.isArray(value) || value.length === 0 || value.length > LIMITS.maxBlindLevels) return null;
     var out = [];
     for (var i = 0; i < value.length; i += 1) {
       var level = value[i];
       if (!isObj(level)) return null;
-      if (!isInt(level.sb) || !isInt(level.bb)) return null;
-      if (level.sb < 1 || level.bb < 1 || level.sb > LIMITS.maxBlind || level.bb > LIMITS.maxBlind) return null;
-      out.push({ sb: level.sb, bb: level.bb });
+      if (typeof level.sb !== 'number' || typeof level.bb !== 'number') return null;
+      if (!isFinite(level.sb) || !isFinite(level.bb)) return null;
+      var sb = Math.round(level.sb * 100) / 100;
+      var bb = Math.round(level.bb * 100) / 100;
+      if (sb <= 0 || bb <= 0 || sb > LIMITS.maxBlind || bb > LIMITS.maxBlind) return null;
+      out.push({ sb: sb, bb: bb });
     }
     return out;
   }
@@ -106,7 +109,7 @@
     if (!Array.isArray(table)) return null;
     for (var i = 0; i < table.length; i += 1) {
       var level = table[i];
-      if (isObj(level) && isInt(level.sb) && isInt(level.bb) && level.sb > level.bb) {
+      if (isObj(level) && typeof level.sb === 'number' && typeof level.bb === 'number' && isFinite(level.sb) && isFinite(level.bb) && level.sb > level.bb) {
         return 'Level ' + (i + 1) + ': the small blind (' + level.sb + ') is bigger than the big blind (' + level.bb + '). The small blind can match the big blind or be smaller, not bigger.';
       }
     }

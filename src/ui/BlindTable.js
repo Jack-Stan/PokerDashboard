@@ -17,26 +17,41 @@
 
   var VISIBLE_ROWS = 12;
 
+  function formatBlind(n) {
+    if (typeof n !== 'number' || !isFinite(n)) return '?';
+    if (Number.isInteger(n)) return PN.money.formatChips(n);
+    return (Math.round(n * 100) / 100).toFixed(2);
+  }
+
   function blindText(level) {
-    return PN.money.formatChips(level.sb) + ' / ' + PN.money.formatChips(level.bb);
+    return formatBlind(level.sb) + ' / ' + formatBlind(level.bb);
   }
 
   PN.ui.blindText = blindText;
+
+  function parseBlind(text) {
+    if (typeof text !== 'string') return null;
+    var cleaned = text.replace(/[,\s]/g, '').replace(/,/g, '.');
+    if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+    var n = Number(cleaned);
+    if (!isFinite(n) || n <= 0) return null;
+    return Math.round(n * 100) / 100;
+  }
 
   function parseBlindRows(rows) {
     var levels = [];
     var problems = [];
     var badRows = {};
     rows.forEach(function (row, i) {
-      var sb = PN.format.parseWholeNumber(row.sb);
-      var bb = PN.format.parseWholeNumber(row.bb);
-      if (sb === null || sb < 1) {
+      var sb = parseBlind(row.sb);
+      var bb = parseBlind(row.bb);
+      if (sb === null) {
         badRows[i + '.sb'] = true;
-        problems.push('Level ' + (i + 1) + ': the small blind must be a whole number above 0.');
+        problems.push('Level ' + (i + 1) + ': the small blind must be a positive number (up to 2 decimals).');
       }
-      if (bb === null || bb < 1) {
+      if (bb === null) {
         badRows[i + '.bb'] = true;
-        problems.push('Level ' + (i + 1) + ': the big blind must be a whole number above 0.');
+        problems.push('Level ' + (i + 1) + ': the big blind must be a positive number (up to 2 decimals).');
       }
       levels.push({ sb: sb, bb: bb });
     });
@@ -101,10 +116,17 @@
         if (props.modelValue.length <= 1) return;
         ctx.emit('update:modelValue', props.modelValue.filter(function (row, j) { return j !== i; }));
       }
+      function copy(i) {
+        var src = props.modelValue[i];
+        if (!src) return;
+        var next = props.modelValue.slice();
+        next.splice(i + 1, 0, { sb: src.sb, bb: src.bb });
+        ctx.emit('update:modelValue', next);
+      }
       function bad(i, field) {
         return props.badRows[i + '.' + field] === true;
       }
-      return { edit: edit, add: add, remove: remove, bad: bad };
+      return { edit: edit, add: add, remove: remove, copy: copy, bad: bad };
     },
     template:
       '<div class="editor">' +
@@ -113,6 +135,9 @@
       '<span class="no">{{ i + 1 }}</span>' +
       '<input class="input compact num" :name="\'small-blind-\' + (i + 1)" :class="{ bad: bad(i, \'sb\') }" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" :aria-label="\'Level \' + (i + 1) + \' small blind\'" :aria-invalid="bad(i, \'sb\') ? \'true\' : null" :value="row.sb" @input="edit(i, \'sb\', $event.target.value)">' +
       '<input class="input compact num" :name="\'big-blind-\' + (i + 1)" :class="{ bad: bad(i, \'bb\') }" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" :aria-label="\'Level \' + (i + 1) + \' big blind\'" :aria-invalid="bad(i, \'bb\') ? \'true\' : null" :value="row.bb" @input="edit(i, \'bb\', $event.target.value)">' +
+      '<button class="btn btn-icon" type="button" :aria-label="\'Copy level \' + (i + 1) + \' to a new row below\'" @click="copy(i)" title="Copy row">' +
+      '<svg width="60%" height="60%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>' +
+      '</button>' +
       '<button class="btn btn-icon" type="button" :aria-label="\'Remove level \' + (i + 1)" :disabled="modelValue.length <= 1" @click="remove(i)">' +
       '<svg width="60%" height="60%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
       '</button>' +
