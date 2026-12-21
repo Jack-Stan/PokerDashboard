@@ -2,34 +2,170 @@
  * tv.css - one stylesheet, no web fonts, no images, nothing from the network.
  *
  * Scene: a living room at night, the laptop at one end of the table and the TV at the other. The TV is the
- * brightest thing in the room, so the ground is near-black and the numbers are large and high contrast.
+ * brightest thing in the room, so the ground is near-black and the numbers are large and high contrast. (The Ivory
+ * theme is for the opposite room: a bright one, or a TV that washes dark pictures out.)
  *
  * The screen is drawn on a 1920 x 1080 canvas. Every size is written in design pixels as calc(var(--u) * N),
  * where --u is the size of one design pixel in the real window. The canvas keeps its 16:9 shape, scales to fit
  * and never scrolls. The TV margin setting shrinks the whole stage by a few percent on every side so nothing
  * hides under an overscanning TV.
  *
- * Contrast (checked): text on panel 15:1, muted on panel 9:1, gold on ground 12:1, dark ink on gold 12:1,
- * dark ink on teal 9:1, danger on panel 6.5:1.
+ * Look: flat panels on a quiet ground, one-pixel hairlines, one muted accent, small radii. Numerals (blinds, clock,
+ * pot, chips, money) are set in a serif, everything else in the system sans. No glow, no gradients, no shadows.
+ * Type sizes are the ones tuned for the far end of the table; only weight, face and colour changed.
+ *
+ * Themes: every colour below is a custom property. :root is Noir (the default, and the look if the theme script does
+ * not run); html[data-theme="felt" | "ivory" | "midnight"] override the same names. src/shell/theme.js puts the
+ * attribute on <html> before the first paint, and the Settings swatches reuse the same blocks (.swatch[data-swatch]).
+ * Nothing after the token blocks names a colour, so a new screen takes its colours from the tokens and is themed for free.
+ *
+ * Contrast (WCAG 2.x, measured by a script over these blocks and over the rendered screens, worst case of the four themes):
+ *   Needed: 7:1 for primary text (figures, names, buttons), 4.5:1 for secondary text. Worst pair found in each theme:
+ *     Noir      primary 7.29:1 (accent on accent-wash)   secondary 7.57:1 (danger on danger-bg)
+ *     Felt      primary 7.32:1 (accent on panel-hi)      secondary 7.63:1 (danger on panel)
+ *     Ivory     primary 7.40:1 (accent on panel-hi)      secondary 5.62:1 (go on ground)
+ *     Midnight  primary 8.50:1 (accent on accent-wash)   secondary 7.51:1 (muted on accent-wash)
+ *   A second script measured every text element drawn on 24 screens per theme (Chrome and Edge): none below its minimum.
+ *   The status colours differ in lightness and hue, and every status also has a word or a mark.
  */
 
 :root {
-  --ground: #120e16;
-  --panel: #1c1623;
-  --panel-hi: #2a2134;
-  --line: #5a4a69;
-  --text: #f6f1f8;
-  --muted: #cbbfd6;
-  --gold: #ffc857;
-  --ink: #1a1100;
-  --go: #3fd9b8;
-  --go-ink: #04201a;
-  --danger: #ff8a8a;
-  --danger-bg: #4a1620;
-  --focus: #8fd0ff;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --u: min(calc(100cqw / 1920), calc(100cqh / 1080));
   --tvm: 0;
+
+  /* one hairline, three radii: small details --r-s, a control --r, a card or panel --r-panel */
+  --hair: max(1px, calc(var(--u) * 1.5));
+  --r-s: calc(var(--u) * 4);
+  --r: calc(var(--u) * 6);
+  --r-panel: calc(var(--u) * 8);
+
+  /* system fonts only (nothing is downloaded): Segoe UI Variable has real small caps; Palatino Linotype has lining,
+     tabular figures; where it is missing Palatino, Book Antiqua, Cambria then Georgia stand in (Georgia's figures hang below the line) */
+  --font-ui: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-num: 'Palatino Linotype', Palatino, 'Book Antiqua', Cambria, Georgia, 'Times New Roman', serif;
+  --font-mono: Consolas, 'Cascadia Mono', monospace;
+
+  /* the focus ring of the page itself: a theme swatch redefines --focus for its own preview, this one it inherits */
+  --page-focus: var(--focus);
+}
+
+/* ---- Noir: near-black, brass. The default. */
+:root,
+:root[data-theme='noir'],
+.swatch[data-swatch='noir'] {
+  color-scheme: dark;
+  --ground: #0c0c0d;
+  --panel: #141415;
+  --panel-hi: #1f1f21; /* a pressed or hovered fill */
+  --line: #2c2b2a; /* quiet structure: card edges, table rules */
+  --line-strong: #7b766d; /* the edge of a control, 3:1 against the panel */
+  --text: #f2ede2;
+  --muted: #bdb6a8;
+  --accent: #cfae6f;
+  --accent-ink: #14100a; /* text on a solid accent */
+  --accent-wash: #2a2418; /* a selected row or mode */
+  --go: #94c5a0; /* in, positive */
+  --danger: #ec9a8b; /* out, negative, destructive */
+  --danger-bg: #2b1a17;
+  --danger-line: #95574d;
+  --danger-ink: #1c0b08; /* text on a solid danger bar */
+  --warn: #f3a145; /* a warning that needs a look */
+  --warn-ink: #1a1004;
+  --focus: #cfae6f;
+  --scrim: rgba(6, 6, 7, 0.78);
+  /* monogram avatars: one lightness and chroma per theme, eight hues (oklch) */
+  --av-bg-l: 0.3;
+  --av-bg-c: 0.045;
+  --av-fg-l: 0.88;
+  --av-fg-c: 0.07;
+}
+
+/* ---- Felt: deep green baize, ivory, brass */
+:root[data-theme='felt'],
+.swatch[data-swatch='felt'] {
+  color-scheme: dark;
+  --ground: #0b1c15;
+  --panel: #10271d;
+  --panel-hi: #193428;
+  --line: #254231;
+  --line-strong: #7ba18a;
+  --text: #f0ecdd;
+  --muted: #b7cabd;
+  --accent: #dcbb7b;
+  --accent-ink: #14110a;
+  --accent-wash: #222c1c;
+  --go: #a9dcb6;
+  --danger: #f0a091;
+  --danger-bg: #2f1d19;
+  --danger-line: #a35f54;
+  --danger-ink: #1c0b08;
+  --warn: #f6a448;
+  --warn-ink: #1a1004;
+  --focus: #dcbb7b;
+  --scrim: rgba(4, 12, 8, 0.78);
+  --av-bg-l: 0.33;
+  --av-bg-c: 0.05;
+  --av-fg-l: 0.9;
+  --av-fg-c: 0.07;
+}
+
+/* ---- Ivory: the light theme, for a bright room or a washed-out TV */
+:root[data-theme='ivory'],
+.swatch[data-swatch='ivory'] {
+  color-scheme: light;
+  --ground: #f1ece0;
+  --panel: #faf7ef;
+  --panel-hi: #e9e2d1;
+  --line: #d9d0bd;
+  --line-strong: #7a7263;
+  --text: #1c1913;
+  --muted: #4d4739;
+  --accent: #5a410d;
+  --accent-ink: #fbf6ea;
+  --accent-wash: #f1e8d1;
+  --go: #1b6a3b;
+  --danger: #932818;
+  --danger-bg: #f6e1db;
+  --danger-line: #c07a6d;
+  --danger-ink: #fff4ef;
+  --warn: #7f4100;
+  --warn-ink: #fff8e8;
+  --focus: #5a410d;
+  --scrim: rgba(28, 25, 19, 0.5);
+  --av-bg-l: 0.9;
+  --av-bg-c: 0.05;
+  --av-fg-l: 0.34;
+  --av-fg-c: 0.08;
+}
+
+/* ---- Midnight: ink navy, silver-blue */
+:root[data-theme='midnight'],
+.swatch[data-swatch='midnight'] {
+  color-scheme: dark;
+  --ground: #080c17;
+  --panel: #0f1527;
+  --panel-hi: #1a2340;
+  --line: #232c49;
+  --line-strong: #7886aa;
+  --text: #e8ecf6;
+  --muted: #aeb9d1;
+  --accent: #a9c7ec;
+  --accent-ink: #08101f;
+  --accent-wash: #1b2744;
+  --go: #86cfac;
+  --danger: #f09a9a;
+  --danger-bg: #2c1722;
+  --danger-line: #9a5664;
+  --danger-ink: #1c0a0e;
+  --warn: #e8b85c;
+  --warn-ink: #1a1204;
+  --focus: #a9c7ec;
+  --scrim: rgba(3, 5, 12, 0.78);
+  --av-bg-l: 0.32;
+  --av-bg-c: 0.05;
+  --av-fg-l: 0.88;
+  --av-fg-c: 0.07;
 }
 
 *,
@@ -39,7 +175,8 @@
 }
 
 html {
-  color-scheme: dark;
+  accent-color: var(--accent);
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 html,
@@ -49,19 +186,20 @@ body {
   overflow: hidden;
   background: var(--ground);
   color: var(--text);
-  font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: var(--gold);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 input {
-  caret-color: var(--gold);
+  caret-color: var(--accent);
 }
 
 [hidden] {
@@ -102,6 +240,8 @@ main {
   margin: 0;
   font-size: calc(var(--u) * 30);
   font-weight: 600;
+  font-variant-caps: all-small-caps; /* real small caps in Segoe UI Variable; narrower than the plain text, so no layout cost */
+  letter-spacing: 0.07em;
   line-height: 1.2;
   color: var(--muted);
 }
@@ -110,14 +250,14 @@ main {
   text-wrap: balance;
   margin: 0;
   font-size: calc(var(--u) * 44);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
 }
 
 .sub {
   margin: 0;
   font-size: calc(var(--u) * 34);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -146,28 +286,22 @@ main {
   flex: 1;
 }
 
+/* the clock's state: a word with a small dot, not a badge (the word says it; the dot is only a cue) */
 .pill {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--u) * 14);
-  padding: calc(var(--u) * 8) calc(var(--u) * 26);
-  border-radius: 999px;
-  border: calc(var(--u) * 3) solid var(--line);
-  background: var(--panel);
   font-size: calc(var(--u) * 34);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .pill::before {
   content: '';
-  width: calc(var(--u) * 18);
-  height: calc(var(--u) * 18);
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
   border-radius: 50%;
-  background: var(--gold);
-}
-
-.pill-run {
-  border-color: var(--go);
+  background: var(--accent);
 }
 
 .pill-run::before {
@@ -177,16 +311,16 @@ main {
 .chipvalue {
   margin: 0;
   font-size: calc(var(--u) * 38);
-  font-weight: 700;
-  color: var(--gold);
+  font-weight: 600;
+  color: var(--accent);
 }
 
 /* ------------------------------------------------------------------ cards and the clock screen */
 
 .card {
   background: var(--panel);
-  border: calc(var(--u) * 3) solid var(--line);
-  border-radius: calc(var(--u) * 26);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--r-panel);
   padding: calc(var(--u) * 28) calc(var(--u) * 36);
   min-width: 0;
   min-height: 0;
@@ -201,7 +335,8 @@ main {
 }
 
 .clock-card.alerting {
-  border-color: var(--gold);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 var(--hair) var(--accent); /* a second hairline, not a glow */
 }
 
 .clock-top {
@@ -214,9 +349,9 @@ main {
 .blinds-now {
   margin: 0;
   font-size: calc(var(--u) * 150); /* ClockPanel.js sets a smaller inline size for long blinds */
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
-  color: var(--gold);
+  color: var(--accent);
   white-space: nowrap;
   letter-spacing: -0.01em;
 }
@@ -224,7 +359,7 @@ main {
 .time-left {
   margin: 0;
   font-size: calc(var(--u) * 212);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 0.92;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -243,26 +378,26 @@ main {
 .next-blinds {
   margin: 0;
   font-size: calc(var(--u) * 64);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.05;
   white-space: nowrap;
 }
 
 .alert {
   position: absolute;
-  left: calc(var(--u) * -3);
-  right: calc(var(--u) * -3);
-  top: calc(var(--u) * -3);
+  left: calc(var(--hair) * -1);
+  right: calc(var(--hair) * -1);
+  top: calc(var(--hair) * -1);
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 28);
   height: calc(var(--u) * 76);
   padding: 0 calc(var(--u) * 36);
-  border-radius: calc(var(--u) * 26) calc(var(--u) * 26) 0 0;
-  background: var(--gold);
-  color: var(--ink);
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-size: calc(var(--u) * 44);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -288,11 +423,11 @@ main {
   align-items: center;
   gap: calc(var(--u) * 24);
   padding: calc(var(--u) * 14) calc(var(--u) * 30);
-  border-radius: calc(var(--u) * 18);
-  border: calc(var(--u) * 3) solid var(--gold);
+  border-radius: var(--r);
+  border: var(--hair) solid var(--accent);
   background: var(--panel);
   font-size: calc(var(--u) * 34);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
 }
 
@@ -318,9 +453,9 @@ main {
   align-items: center;
   height: calc(var(--u) * 44);
   padding: 0 calc(var(--u) * 20);
-  border-radius: calc(var(--u) * 12);
+  border-radius: var(--r-s);
   font-size: calc(var(--u) * 32);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -331,19 +466,20 @@ main {
 }
 
 .ladder-row.past {
-  opacity: 0.6;
+  text-decoration: line-through; /* done: a cue that needs no colour and no fade (a faded row would fall under 4.5:1) */
+  text-decoration-color: var(--line-strong);
 }
 
 .ladder-row.current {
-  background: var(--gold);
-  color: var(--ink);
-  font-weight: 800;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
 }
 
 .ladder-row.next {
   color: var(--text);
-  border: calc(var(--u) * 3) solid var(--line);
-  padding: 0 calc(var(--u) * 17);
+  border: var(--hair) solid var(--line);
+  padding: 0 calc(var(--u) * 20 - var(--hair));
 }
 
 .editor {
@@ -362,7 +498,7 @@ main {
   flex-direction: column;
   gap: calc(var(--u) * 10);
   padding-right: calc(var(--u) * 8);
-  scrollbar-color: var(--line) transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 .editor-row {
@@ -374,7 +510,7 @@ main {
 
 .editor-row .no {
   font-size: calc(var(--u) * 30);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
   text-align: right;
 }
@@ -388,7 +524,7 @@ main {
 .editor-error {
   margin: 0;
   font-size: calc(var(--u) * 28);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--danger);
 }
 
@@ -403,20 +539,20 @@ main {
 .input::placeholder {
   color: var(--muted);
   opacity: 0.8;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .input {
   width: 100%;
   height: calc(var(--u) * 68);
   padding: 0 calc(var(--u) * 20);
-  border: calc(var(--u) * 3) solid var(--line);
-  border-radius: calc(var(--u) * 14);
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--r);
   background: var(--ground);
   color: var(--text);
   font: inherit;
   font-size: calc(var(--u) * 40);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -441,13 +577,13 @@ main {
   gap: calc(var(--u) * 14);
   min-height: calc(var(--u) * 104);
   padding: 0 calc(var(--u) * 32);
-  border: calc(var(--u) * 3) solid var(--line);
-  border-radius: calc(var(--u) * 22);
-  background: var(--panel-hi);
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--r-panel);
+  background: transparent;
   color: var(--text);
   font: inherit;
   font-size: calc(var(--u) * 40);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
   white-space: nowrap;
   flex: none;
@@ -455,11 +591,11 @@ main {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
-  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
 }
 
 .btn:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -468,16 +604,17 @@ main {
   }
 }
 
+/* One solid button per screen: the primary action (.btn-go). The "hold" ones (Pause, Download Backup, Accept the Gap)
+   are outlined in the accent: they matter, but they are not the main thing. */
 .btn-go {
-  background: var(--go);
-  border-color: var(--go);
-  color: var(--go-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .btn-hold {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--ink);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -491,7 +628,7 @@ main {
   min-height: calc(var(--u) * 58);
   padding: 0 calc(var(--u) * 22);
   font-size: calc(var(--u) * 30);
-  border-radius: calc(var(--u) * 14);
+  border-radius: var(--r);
 }
 
 .btn-icon {
@@ -499,7 +636,7 @@ main {
   min-width: calc(var(--u) * 58);
   padding: 0;
   font-size: calc(var(--u) * 34);
-  border-radius: calc(var(--u) * 14);
+  border-radius: var(--r);
 }
 
 .btn[disabled] {
@@ -512,7 +649,7 @@ main {
 }
 
 :focus-visible {
-  outline: max(2px, calc(var(--u) * 5)) solid var(--focus);
+  outline: max(2px, calc(var(--u) * 5)) solid var(--page-focus);
   outline-offset: max(2px, calc(var(--u) * 4));
 }
 
@@ -524,7 +661,7 @@ main {
   gap: calc(var(--u) * 26);
   min-height: calc(var(--u) * 58);
   font-size: calc(var(--u) * 28);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -540,7 +677,7 @@ main {
 }
 
 .status-item.warn {
-  color: var(--gold);
+  color: var(--warn);
 }
 
 .margin-control {
@@ -554,7 +691,7 @@ main {
   min-width: calc(var(--u) * 64);
   text-align: center;
   color: var(--text);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* ------------------------------------------------------------------ setup */
@@ -583,15 +720,15 @@ main {
 .chipvalue-big {
   margin: 0;
   font-size: calc(var(--u) * 60);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .form-note {
   margin: 0;
   font-size: calc(var(--u) * 30);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   color: var(--muted);
 }
@@ -599,7 +736,7 @@ main {
 .form-error {
   margin: 0;
   font-size: calc(var(--u) * 32);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   color: var(--danger);
 }
@@ -635,11 +772,12 @@ main {
   align-items: center;
   gap: calc(var(--u) * 24);
   padding: calc(var(--u) * 14) calc(var(--u) * 20) calc(var(--u) * 14) calc(var(--u) * 30);
-  border-radius: calc(var(--u) * 18);
-  border: calc(var(--u) * 3) solid var(--line);
+  border-radius: var(--r);
+  border: var(--hair) solid var(--line-strong);
+  border-left: calc(var(--u) * 5) solid var(--line-strong);
   background: var(--panel-hi);
   font-size: calc(var(--u) * 32);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
 }
 
@@ -649,11 +787,12 @@ main {
 }
 
 .notice.warn {
-  border-color: var(--gold);
+  border-left-color: var(--warn);
 }
 
 .notice.error {
-  border-color: var(--danger);
+  border-color: var(--danger-line);
+  border-left-color: var(--danger);
   background: var(--danger-bg);
 }
 
@@ -676,7 +815,7 @@ main {
 .fullstate .big {
   margin: 0;
   font-size: calc(var(--u) * 72);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
 }
 
@@ -688,7 +827,7 @@ main {
 .fullstate p {
   margin: 0;
   font-size: calc(var(--u) * 38);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
   color: var(--muted);
 }
@@ -701,9 +840,9 @@ main {
   z-index: 30;
   padding: calc(var(--u) * 16) calc(var(--u) * 48);
   background: var(--danger);
-  color: #2a0409;
+  color: var(--danger-ink);
   font-size: calc(var(--u) * 36);
-  font-weight: 800;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -729,13 +868,13 @@ main {
 /* ------------------------------------------------------------------ small layout helpers */
 
 .label.attn {
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .load-error {
   padding: 48px;
   font-size: 32px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--danger);
 }
 
@@ -743,7 +882,7 @@ main {
 .editor .input.compact {
   height: calc(var(--u) * 48);
   font-size: calc(var(--u) * 32);
-  border-radius: calc(var(--u) * 12);
+  border-radius: var(--r);
 }
 
 .editor-rows {
@@ -753,7 +892,7 @@ main {
 .editor-row .btn-icon {
   min-height: calc(var(--u) * 48);
   min-width: calc(var(--u) * 48);
-  border-radius: calc(var(--u) * 12);
+  border-radius: var(--r);
 }
 
 .editor-row {
@@ -779,14 +918,14 @@ main {
 .tb-stat {
   margin: 0;
   font-size: calc(var(--u) * 34);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
 }
 
 .tb-stat b {
   color: var(--text);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .table-screen .chipvalue {
@@ -804,20 +943,20 @@ main {
 
 .pot-label {
   font-size: calc(var(--u) * 32);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
 }
 
 .pot-num {
   font-size: calc(var(--u) * 58);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .pot-sub {
   font-size: calc(var(--u) * 30);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -862,35 +1001,35 @@ main {
   margin: 0;
   white-space: nowrap;
   font-size: calc(var(--u) * 32);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
 }
 
 .bh-count b {
-  color: var(--gold);
-  font-weight: 800;
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .bh-warn {
   margin: 0;
   font-size: calc(var(--u) * 28);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   color: var(--muted);
 }
 
 .bh-warn.on {
-  color: var(--gold);
-  font-weight: 800;
+  color: var(--warn);
+  font-weight: 600;
 }
 
 .gap-pill {
   margin: 0;
-  padding: calc(var(--u) * 8) calc(var(--u) * 28);
-  border: calc(var(--u) * 3) solid var(--line);
-  border-radius: 999px;
+  padding: calc(var(--u) * 8) calc(var(--u) * 24);
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--r);
   font-size: calc(var(--u) * 36);
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -900,9 +1039,10 @@ main {
 }
 
 .gap-bad {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: var(--ink);
+  border-width: calc(var(--hair) * 2);
+  border-color: var(--warn);
+  background: var(--warn);
+  color: var(--warn-ink);
 }
 
 /* ---- the board of players */
@@ -919,7 +1059,7 @@ main {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: var(--line) transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 .board.cols-1 {
@@ -951,8 +1091,8 @@ main {
   padding: calc(var(--u) * 8) calc(var(--u) * 16);
   min-width: 0;
   background: var(--panel);
-  border: calc(var(--u) * 3) solid var(--line);
-  border-radius: calc(var(--u) * 20);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--r-panel);
 }
 
 .pcard.is-out {
@@ -971,12 +1111,14 @@ main {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--av-bg, var(--gold));
-  color: var(--ink);
+  background: var(--panel-hi); /* the themed monogram colours are set under @supports at the end of this file */
+  color: var(--text);
   font-size: calc(var(--av) * 0.4);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: 0.02em;
+  outline: var(--hair) solid var(--line-strong); /* a hairline ring, over the photo too */
+  outline-offset: calc(var(--hair) * -1);
 }
 
 .avatar-sm {
@@ -988,14 +1130,15 @@ main {
   opacity: 0.55;
 }
 
-.av-0 { --av-bg: #ffc857; }
-.av-1 { --av-bg: #3fd9b8; }
-.av-2 { --av-bg: #8fd0ff; }
-.av-3 { --av-bg: #ff9fb2; }
-.av-4 { --av-bg: #c9b0ff; }
-.av-5 { --av-bg: #ffab70; }
-.av-6 { --av-bg: #b9ee74; }
-.av-7 { --av-bg: #f2eba0; }
+/* the hue of a monogram (oklch hue angle); the lightness and chroma come from the theme, see the end of this file */
+.av-0 { --av-h: 85; }
+.av-1 { --av-h: 245; }
+.av-2 { --av-h: 150; }
+.av-3 { --av-h: 10; }
+.av-4 { --av-h: 300; }
+.av-5 { --av-h: 50; }
+.av-6 { --av-h: 195; }
+.av-7 { --av-h: 118; }
 
 .pc-top {
   display: grid;
@@ -1012,16 +1155,14 @@ main {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: calc(var(--u) * 36 * var(--k));
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
 }
 
 .tag {
-  padding: calc(var(--u) * 1) calc(var(--u) * 12);
-  border: calc(var(--u) * 3) solid currentColor;
-  border-radius: 999px;
   font-size: calc(var(--u) * 22 * var(--k));
-  font-weight: 800;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -1042,13 +1183,14 @@ main {
   margin: 0;
   min-height: 0;
   padding: calc(var(--u) * 2) calc(var(--u) * 12);
-  border: calc(var(--u) * 3) dashed var(--line);
-  border-radius: calc(var(--u) * 14);
-  background: var(--ground);
-  color: var(--gold);
+  border: var(--hair) solid transparent;
+  border-bottom: var(--hair) dotted var(--line-strong); /* the count is a button: a dotted rule says "tap to edit" */
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--accent);
   font: inherit;
   font-size: calc(var(--u) * 44 * var(--k));
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
   cursor: pointer;
   touch-action: manipulation;
@@ -1057,7 +1199,8 @@ main {
 
 @media (hover: hover) and (pointer: fine) {
   .pc-chips:hover {
-    border-color: var(--gold);
+    border-bottom-color: var(--accent);
+    background: var(--panel-hi);
   }
 }
 
@@ -1094,7 +1237,7 @@ main {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: calc(var(--u) * 25 * var(--k));
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -1120,13 +1263,13 @@ main {
   flex: none;
   min-height: calc(var(--u) * 46 * var(--k));
   padding: 0 calc(var(--u) * 18);
-  border: calc(var(--u) * 3) solid var(--line);
-  border-radius: calc(var(--u) * 12);
-  background: var(--panel-hi);
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--r);
+  background: transparent;
   color: var(--text);
   font: inherit;
   font-size: calc(var(--u) * 26 * var(--k));
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -1136,7 +1279,7 @@ main {
 }
 
 .pbtn:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1147,7 +1290,7 @@ main {
 
 .pbtn-bust {
   background: var(--danger-bg);
-  border-color: var(--danger);
+  border-color: var(--danger-line);
   color: var(--danger);
 }
 
@@ -1290,14 +1433,14 @@ main {
   gap: calc(var(--u) * 22);
   padding: calc(var(--u) * 40);
   text-align: center;
-  border: calc(var(--u) * 3) dashed var(--line);
-  border-radius: calc(var(--u) * 26);
+  border: var(--hair) dashed var(--line);
+  border-radius: var(--r-panel);
 }
 
 .board-empty .big {
   margin: 0;
   font-size: calc(var(--u) * 64);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* ---- the bottom bar */
@@ -1325,13 +1468,13 @@ main {
 }
 
 .btn-add {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .btn[aria-pressed='true']:not(.btn-go):not(.btn-hold) {
   background: var(--panel);
-  border-color: var(--gold);
+  border-color: var(--accent);
 }
 
 .table-screen .statusbar {
@@ -1361,8 +1504,8 @@ main {
   gap: calc(var(--u) * 14);
   padding: calc(var(--u) * 18) calc(var(--u) * 28) calc(var(--u) * 22);
   background: var(--panel);
-  border: calc(var(--u) * 3) solid var(--gold);
-  border-radius: calc(var(--u) * 26);
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--r-panel);
   min-height: 0;
 }
 
@@ -1380,7 +1523,7 @@ main {
 .panel-title {
   margin: 0;
   font-size: calc(var(--u) * 44);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
 }
 
@@ -1394,7 +1537,7 @@ main {
 
 .panel-enter-from {
   opacity: 0;
-  transform: translateX(calc(var(--u) * 28));
+  transform: translateX(calc(var(--u) * 14));
 }
 
 .panel-leave-to {
@@ -1449,8 +1592,8 @@ main {
 .ledger-pot {
   margin: 0;
   font-size: calc(var(--u) * 52);
-  font-weight: 800;
-  color: var(--gold);
+  font-weight: 600;
+  color: var(--accent);
   white-space: nowrap;
 }
 
@@ -1471,7 +1614,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: calc(var(--u) * 6);
-  scrollbar-color: var(--line) transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 .lline {
@@ -1484,10 +1627,10 @@ main {
   content-visibility: auto; /* a long night's ledger can pass 50 lines: only the lines on view are laid out */
   contain-intrinsic-size: auto calc(var(--u) * 54);
   padding: calc(var(--u) * 2) calc(var(--u) * 14);
-  border: calc(var(--u) * 3) solid var(--line);
-  border-radius: calc(var(--u) * 12);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--r);
   font-size: calc(var(--u) * 28);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .lline .btn-small {
@@ -1521,8 +1664,8 @@ main {
 
 .l-undone {
   justify-self: end;
-  font-weight: 800;
-  color: var(--gold);
+  font-weight: 600;
+  color: var(--accent);
   white-space: nowrap;
 }
 
@@ -1550,9 +1693,9 @@ main {
 .chip-now-num {
   margin: 0;
   font-size: calc(var(--u) * 132);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .steps {
@@ -1569,12 +1712,11 @@ main {
 
 .step-minus {
   background: var(--danger-bg);
-  border-color: var(--danger);
+  border-color: var(--danger-line);
   color: var(--danger);
 }
 
 .step-plus {
-  border-color: var(--go);
   color: var(--go);
 }
 
@@ -1603,7 +1745,7 @@ main {
 .chip-msg {
   margin: 0;
   font-size: calc(var(--u) * 32);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -1656,14 +1798,14 @@ main {
 .add-hint {
   margin: 0;
   font-size: calc(var(--u) * 30);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 
 .add-done {
   margin: 0;
   font-size: calc(var(--u) * 32);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--go);
 }
 
@@ -1705,10 +1847,10 @@ main {
 
 .here {
   padding: calc(var(--u) * 6) calc(var(--u) * 20);
-  border: calc(var(--u) * 3) solid var(--line);
-  border-radius: 999px;
+  border: var(--hair) solid var(--line);
+  border-radius: var(--r);
   font-size: calc(var(--u) * 30);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .here.gone {
@@ -1749,7 +1891,7 @@ main {
 .h2 {
   margin: 0;
   font-size: calc(var(--u) * 38);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
 }
 
@@ -1775,23 +1917,24 @@ main {
   gap: calc(var(--u) * 12);
   padding-left: calc(var(--u) * 14);
   margin-left: calc(var(--u) * 4);
-  border-left: calc(var(--u) * 3) solid var(--line);
+  border-left: var(--hair) solid var(--line);
 }
 
 .btn-nav.current {
   background: var(--panel);
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
+/* destructive: not solid and not loud, but unlike the rest: a brick-red edge and (for Close Night) brick-red text */
 .btn-close {
-  border-color: var(--danger);
+  border-color: var(--danger-line);
   color: var(--danger);
 }
 
 .btn-danger {
   background: var(--danger-bg);
-  border-color: var(--danger);
+  border-color: var(--danger-line);
   color: var(--text);
 }
 
@@ -1816,7 +1959,7 @@ main {
   position: relative;
   padding-left: calc(var(--u) * 34);
   font-size: calc(var(--u) * 30);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   color: var(--danger);
 }
@@ -1832,7 +1975,7 @@ main {
   background: var(--danger);
   color: var(--ground);
   font-size: calc(var(--u) * 20);
-  font-weight: 900;
+  font-weight: 700;
   line-height: calc(var(--u) * 24);
   text-align: center;
 }
@@ -1840,7 +1983,7 @@ main {
 .rule-note {
   margin: 0;
   font-size: calc(var(--u) * 26);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   color: var(--muted);
 }
@@ -1851,15 +1994,15 @@ main {
   align-items: flex-start;
   gap: calc(var(--u) * 12);
   padding: calc(var(--u) * 14) calc(var(--u) * 20);
-  border: calc(var(--u) * 3) solid var(--gold);
-  border-radius: calc(var(--u) * 16);
+  border: var(--hair) solid var(--warn);
+  border-radius: var(--r);
   background: var(--ground);
 }
 
 .warn-box p {
   margin: 0;
   font-size: calc(var(--u) * 28);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
 }
 
@@ -1892,8 +2035,8 @@ main {
   gap: calc(var(--u) * 4);
   min-height: calc(var(--u) * 108);
   padding: calc(var(--u) * 10) calc(var(--u) * 32);
-  border: calc(var(--u) * 3) solid var(--line);
-  border-radius: calc(var(--u) * 22);
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--r-panel);
   background: var(--panel);
   color: var(--text);
   font: inherit;
@@ -1914,9 +2057,10 @@ main {
 }
 
 .mode.on {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--ink);
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 var(--hair) var(--accent); /* the edge doubles in width: the chosen mode shows without colour */
+  color: var(--text);
 }
 
 .mode[disabled] {
@@ -1926,13 +2070,13 @@ main {
 
 .mode-name {
   font-size: calc(var(--u) * 40);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
 }
 
 .mode-desc {
   font-size: calc(var(--u) * 28);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
 }
 
@@ -1970,15 +2114,15 @@ main {
 
 .rc-label {
   font-size: calc(var(--u) * 26);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 
 .rc-num {
   font-size: calc(var(--u) * 52);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.05;
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .rc-pill {
@@ -1989,17 +2133,17 @@ main {
 .rc-chipvalue {
   margin: 0;
   font-size: calc(var(--u) * 28);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
 }
 
 .rc-accepted {
   margin: 0;
   padding: calc(var(--u) * 10) calc(var(--u) * 16);
-  border: calc(var(--u) * 3) solid var(--gold);
-  border-radius: calc(var(--u) * 14);
+  border: var(--hair) solid var(--warn);
+  border-radius: var(--r);
   font-size: calc(var(--u) * 27);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
 }
 
@@ -2027,14 +2171,14 @@ main {
 .pe-sub {
   margin: 0;
   font-size: calc(var(--u) * 28);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 
 .pe-empty {
   margin: auto 0;
   font-size: calc(var(--u) * 34);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
   color: var(--muted);
   text-wrap: balance;
@@ -2054,7 +2198,7 @@ main {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: var(--line) transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 .pe-n2 .pe-rows {
@@ -2077,7 +2221,7 @@ main {
 
 .pe-place {
   font-size: calc(var(--u) * 28);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
   text-align: right;
 }
@@ -2093,25 +2237,25 @@ main {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: calc(var(--u) * 34);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .pe-chips,
 .pe-paid {
   font-size: calc(var(--u) * 26);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
 }
 
 .pe-chips:not(.quiet) {
-  color: var(--gold);
+  color: var(--accent);
   font-size: calc(var(--u) * 30);
 }
 
 .pe-eur {
   font-size: calc(var(--u) * 26);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -2211,24 +2355,24 @@ main {
   flex-direction: column;
   gap: calc(var(--u) * 8);
   padding-top: calc(var(--u) * 10);
-  border-top: calc(var(--u) * 3) solid var(--line);
+  border-top: var(--hair) solid var(--line);
 }
 
 .pe-total {
   margin: 0;
   font-size: calc(var(--u) * 34);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
 }
 
 .pe-total b {
   color: var(--text);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .pe-diff {
-  color: var(--gold);
-  font-weight: 800;
+  color: var(--warn);
+  font-weight: 600;
 }
 
 .close-bar {
@@ -2238,7 +2382,7 @@ main {
 .close-hint {
   margin: 0;
   font-size: calc(var(--u) * 30);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -2247,7 +2391,7 @@ main {
 }
 
 .close-hint.confirm {
-  color: var(--gold);
+  color: var(--warn);
   font-size: calc(var(--u) * 34);
 }
 
@@ -2279,7 +2423,7 @@ main {
   width: 100%;
   border-collapse: collapse;
   font-size: calc(var(--u) * 34);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .settle-table th,
@@ -2290,21 +2434,21 @@ main {
   text-align: left;
   vertical-align: middle;
   white-space: nowrap;
-  border-bottom: calc(var(--u) * 2) solid var(--line);
+  border-bottom: var(--hair) solid var(--line);
 }
 
 .settle-table thead th,
 .season-table thead th {
   height: calc(var(--u) * 46);
   font-size: calc(var(--u) * 26);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
-  border-bottom-width: calc(var(--u) * 3);
+  border-bottom-width: var(--hair);
 }
 
 .settle-table tbody th,
 .season-table tbody th {
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .settle-table .c-num,
@@ -2430,11 +2574,11 @@ main {
   column-gap: calc(var(--u) * var(--pf) * 0.3);
   min-width: 0;
   padding: calc(var(--u) * var(--pf) * 0.14) calc(var(--u) * var(--pf) * 0.42);
-  border: calc(var(--u) * 2.5) solid var(--line);
-  border-radius: calc(var(--u) * var(--pf) * 0.45);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--r);
   background: var(--ground);
   font-size: calc(var(--u) * var(--pf));
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.05;
 }
 
@@ -2483,11 +2627,11 @@ main {
 .pl-pays {
   flex: none;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .pl-amt {
-  color: var(--gold);
+  color: var(--accent);
   font-size: calc(var(--u) * var(--pa));
   white-space: nowrap;
 }
@@ -2502,13 +2646,13 @@ main {
 .settle-note {
   margin: 0;
   font-size: calc(var(--u) * 28);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 
 .settle-override {
-  color: var(--gold);
-  font-weight: 700;
+  color: var(--warn);
+  font-weight: 600;
 }
 
 .season-card {
@@ -2519,10 +2663,10 @@ main {
 .season-open {
   margin: 0;
   padding: calc(var(--u) * 10) calc(var(--u) * 18);
-  border: calc(var(--u) * 3) solid var(--gold);
-  border-radius: calc(var(--u) * 14);
+  border: var(--hair) solid var(--warn);
+  border-radius: var(--r);
   font-size: calc(var(--u) * 30);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .season-empty {
@@ -2537,7 +2681,7 @@ main {
 .season-empty .big {
   margin: 0;
   font-size: calc(var(--u) * 64);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .season-table td,
@@ -2631,12 +2775,12 @@ main {
 .set-status {
   margin: 0;
   font-size: calc(var(--u) * 30);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--go);
 }
 
 .set-status.warn {
-  color: var(--gold);
+  color: var(--warn);
 }
 
 .set-actions {
@@ -2661,15 +2805,15 @@ main {
 
 .set-key {
   font-size: calc(var(--u) * 24);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
 }
 
 .addr {
   display: block;
-  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-family: var(--font-mono);
   font-size: calc(var(--u) * 24);
-  font-weight: 600;
+  font-weight: 500;
   overflow-wrap: anywhere;
   word-break: break-all;
   color: var(--text);
@@ -2681,7 +2825,7 @@ main {
 }
 
 .danger-card {
-  border-color: var(--danger);
+  border-color: var(--danger-line);
 }
 
 .danger-card .btn-danger {
@@ -2856,7 +3000,7 @@ main {
 
 @media (hover: hover) and (pointer: fine) {
   .avatar-btn:hover .avatar {
-    box-shadow: 0 0 0 calc(var(--u) * 4) var(--gold);
+    box-shadow: 0 0 0 calc(var(--hair) * 2) var(--accent);
   }
 }
 
@@ -2892,7 +3036,7 @@ main {
 .photo-note {
   margin: 0;
   font-size: calc(var(--u) * 32);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--go);
 }
 
@@ -2922,10 +3066,10 @@ main {
   flex: none;
   width: calc(var(--u) * 620);
   height: calc(var(--u) * 620);
-  border-radius: calc(var(--u) * 28);
+  border-radius: var(--r-panel);
   overflow: hidden;
   background: var(--ground);
-  border: calc(var(--u) * 3) solid var(--line);
+  border: var(--hair) solid var(--line-strong);
   display: grid;
   place-items: center;
 }
@@ -2952,7 +3096,7 @@ main {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle closest-side, transparent 98%, rgba(18, 14, 22, 0.62) 100%);
+  background: radial-gradient(circle closest-side, transparent 98%, var(--scrim) 100%);
   pointer-events: none;
 }
 
@@ -2961,7 +3105,7 @@ main {
   margin: 0;
   padding: calc(var(--u) * 28);
   font-size: calc(var(--u) * 32);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
   text-align: center;
   color: var(--muted);
@@ -2983,7 +3127,7 @@ main {
 .btn-capture {
   min-height: calc(var(--u) * 120);
   font-size: calc(var(--u) * 46);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* ---- backup and restore (S1) ---- */
@@ -3016,7 +3160,7 @@ main {
   margin: 0;
   min-width: 0;
   font-size: calc(var(--u) * 26);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   color: var(--muted);
 }
@@ -3046,14 +3190,14 @@ main {
 .restore-lead {
   margin: 0;
   font-size: calc(var(--u) * 34);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
 }
 
 .restore-lead code {
-  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.85em;
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .restore-lead strong {
@@ -3070,14 +3214,14 @@ main {
   width: 100%;
   border-collapse: collapse;
   font-size: calc(var(--u) * 32);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .restore-table th,
 .restore-table td {
   padding: calc(var(--u) * 8) calc(var(--u) * 14);
   text-align: left;
-  border-bottom: calc(var(--u) * 2) solid var(--line);
+  border-bottom: var(--hair) solid var(--line);
 }
 
 .restore-table thead th {
@@ -3087,7 +3231,7 @@ main {
 
 .restore-table tbody th {
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .restore-table td:nth-child(2) {
@@ -3146,11 +3290,11 @@ main {
   min-width: 0;
   margin: 0;
   padding: 0 calc(var(--u) * 16) 0 calc(var(--u) * 2);
-  border: calc(var(--u) * 3) solid var(--gold);
-  border-radius: 999px;
+  border: var(--hair) solid var(--warn);
+  border-radius: var(--r);
   background: var(--ground);
   font-size: calc(var(--u) * 34); /* readable from the far end of the table (it was 22) */
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.05;
   white-space: nowrap;
 }
@@ -3158,10 +3302,10 @@ main {
 .rb-tag {
   flex: none;
   padding: 0 calc(var(--u) * 14);
-  border-radius: 999px;
-  background: var(--gold);
-  color: var(--ink);
-  font-weight: 800;
+  border-radius: var(--r);
+  background: var(--warn);
+  color: var(--warn-ink);
+  font-weight: 600;
 }
 
 .rb-text {
@@ -3179,16 +3323,16 @@ main {
 .reopen-why {
   margin: 0;
   padding: calc(var(--u) * 6) calc(var(--u) * 18);
-  border-left: calc(var(--u) * 6) solid var(--gold);
+  border-left: calc(var(--u) * 5) solid var(--warn);
   font-size: calc(var(--u) * 26);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   color: var(--text);
 }
 
 .settle-reopened {
-  color: var(--gold);
-  font-weight: 700;
+  color: var(--warn);
+  font-weight: 600;
 }
 
 .btn[data-act='reopen']:disabled {
@@ -3208,7 +3352,7 @@ main {
 .reopen-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(8, 6, 14, 0.72);
+  background: var(--scrim);
 }
 
 .reopen-panel {
@@ -3236,12 +3380,12 @@ main {
   flex-direction: column;
   gap: calc(var(--u) * 14);
   font-size: calc(var(--u) * 36);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
 }
 
 .reopen-drop {
-  color: var(--gold);
+  color: var(--warn);
 }
 
 .reopen-actions {
@@ -3267,7 +3411,7 @@ main {
 .bbc-text {
   margin: 0;
   font-size: calc(var(--u) * 22);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
   color: var(--muted);
 }
@@ -3278,4 +3422,473 @@ main {
 
 .bbc-text.bad {
   color: var(--danger);
+}
+
+/* ==================================================================== the look: numerals, monograms, theme picker */
+
+/* ---- type: titles and numerals in the serif (--font-num), regular weight where the size is large.
+   Palatino has two weights; below about 40 design pixels the bold one keeps the figure readable from across the room. */
+
+.title,
+.panel-title,
+.h2,
+.fullstate .big,
+.board-empty .big,
+.season-empty .big,
+.blinds-now,
+.time-left,
+.next-blinds,
+.pot-num,
+.pc-chips,
+.chip-now-num,
+.chipvalue-big,
+.rc-num,
+.ledger-pot,
+.pe-total b,
+.margin-value {
+  font-family: var(--font-num);
+  font-weight: 400;
+}
+
+.pl-amt,
+.pe-chips:not(.quiet),
+.c-num {
+  font-family: var(--font-num);
+  font-weight: 700;
+}
+
+/* (the "EUR" after a payout box stays in the sans: it is a unit, not a figure, and the serif capitals are wider than its 52 px column) */
+
+.title,
+.panel-title {
+  letter-spacing: 0.005em;
+}
+
+/* the Settings card headings sit next to sans text: a touch smaller than the numerals would need, but never below the tuned size */
+.h2 {
+  letter-spacing: 0.01em;
+}
+
+/* ---- descenders: a name cut with an ellipsis needs overflow: hidden, and a tight line box clips the tails of g, p, y, q, j.
+   The padding gives the tails room inside the clip; the negative margin takes the same room back, so no line moves. */
+
+.pc-name,
+.pl-who,
+.rb-text,
+.settle-card.fit-2 .settle-table .st-name {
+  padding-block: 0.13em;
+  margin-block: -0.13em;
+}
+
+/* ---- the level number on the current row is full strength: the 0.9 opacity on the other rows would pull the ink toward the accent
+   and take Ivory's badge under 7:1 */
+
+.ladder-row.current .no {
+  opacity: 1;
+}
+
+/* ---- tables: the heading row is a little stronger than the row rules */
+
+.settle-table thead th,
+.season-table thead th,
+.restore-table thead th {
+  border-bottom-color: var(--line-strong);
+}
+
+/* ---- inputs show where the cursor is by the edge as well as the ring */
+
+.input:focus-visible {
+  border-color: var(--accent);
+}
+
+/* ---- a label that is a whole sentence is read, not scanned: plain case, no tracking (the short tag labels keep their small caps) */
+
+.ledger-sum .label,
+.season-empty .label,
+.board-empty .label,
+.chip-undo .label {
+  font-variant-caps: normal;
+  letter-spacing: 0;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* ---- rows of one list are rows, not boxes inside a card: a hairline between them (like the results table beside the pay lines) */
+
+.pay-line,
+.lline {
+  border: 0;
+  border-bottom: var(--hair) solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.lline.voided {
+  border-bottom-style: dashed; /* a voided line is dashed and muted, so it differs without colour */
+}
+
+/* the last pay line needs no rule under it (the card edge closes the list); the 1.5 px it frees keeps a full list clear of a scrollbar.
+   In the two-column step the last row holds two lines, so there every line keeps its rule. */
+.lines-card:not(.pm-grid) .pay-line:last-child {
+  border-bottom: 0;
+}
+
+/* ---- a notice is a full box, not a bar down one side: its level shows in the border colour and weight, an error also in its tint */
+
+.notice {
+  padding: calc(var(--u) * 14) calc(var(--u) * 20);
+  border: var(--hair) solid var(--line-strong);
+}
+
+.notice.warn {
+  border: calc(var(--hair) * 2) solid var(--warn);
+}
+
+.notice.error {
+  border: calc(var(--hair) * 2) solid var(--danger);
+  background: var(--danger-bg);
+}
+
+.reopen-why {
+  padding: calc(var(--u) * 8) calc(var(--u) * 18);
+  border: var(--hair) solid var(--warn);
+  border-radius: var(--r);
+}
+
+/* ---- the hairline frame of an avatar is drawn above a photo (an outline sits under an absolutely placed picture), so a white
+   photo and a black photo both show an edge; the same ring frames a monogram */
+
+.avatar {
+  outline: 0;
+}
+
+.avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--hair) var(--line-strong);
+  pointer-events: none;
+}
+
+/* ---- one solid button at a time: while a panel or dialog is open its own primary is the solid one, and the screen's own steps
+   back to an outline (a submit inside the panel stays solid; the photo step of Add Player is an outline, the add is the primary) */
+
+.screen:has(.panel) .btn-go:not(.panel .btn-go) {
+  background: transparent;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.panel [data-act='add-photo'] {
+  background: transparent;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---- the dialog's own primary is solid (the screen behind it is covered by the scrim) */
+
+.reopen-actions .btn-hold {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ---- monogram avatars: a dark (or, in Ivory, pale) tint of one of eight hues, with the initials in a light (or dark) tone of the
+   same hue. Lightness and chroma come from the theme, so all four stay within the contrast rule. Browsers without oklch() keep
+   the plain panel colour from the .avatar rule. */
+
+@supports (color: oklch(0.5 0.1 50)) {
+  .avatar {
+    background: oklch(var(--av-bg-l) var(--av-bg-c) var(--av-h, 85));
+    color: oklch(var(--av-fg-l) var(--av-fg-c) var(--av-h, 85));
+  }
+}
+
+/* ---- Settings: the theme picker, a row of swatches in the header. Each swatch is drawn in its own theme's colours
+   (.swatch[data-swatch] reuses the token blocks), so it previews the ground, the panel, the accent and the text. */
+
+.theme-picker {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 14);
+}
+
+.theme-picker .label {
+  margin-right: calc(var(--u) * 4);
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  min-height: calc(var(--u) * 60);
+  padding: 0 calc(var(--u) * 20) 0 calc(var(--u) * 10);
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--ground);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(var(--u) * 30);
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+
+.swatch:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .swatch:hover {
+    border-color: var(--text);
+  }
+}
+
+/* the chosen theme: the edge doubles in width and the name goes bolder, so it reads without colour */
+.swatch[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 var(--hair) var(--accent);
+  font-weight: 700;
+}
+
+.swatch-chip {
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 48);
+  height: calc(var(--u) * 38);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--panel);
+}
+
+.swatch-chip::before,
+.swatch-chip::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--u) * 6);
+  height: calc(var(--u) * 5);
+  border-radius: calc(var(--u) * 2);
+}
+
+.swatch-chip::before {
+  top: calc(var(--u) * 7);
+  width: calc(var(--u) * 20);
+  background: var(--accent);
+}
+
+.swatch-chip::after {
+  top: calc(var(--u) * 19);
+  width: calc(var(--u) * 32);
+  background: var(--muted);
+}
+
+/* ---- motion: what moves is small and short; with reduced motion only colour changes, and nothing slides or scales */
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch,
+  .avatar-btn .avatar,
+  .clock-card {
+    transition: none;
+  }
+
+  .swatch:active,
+  .avatar-btn:active .avatar,
+  .mode:active {
+    transform: none;
+  }
+}
+
+/* ---- Cash Out panel (live preview from the open night): one table of chips, shares, payouts and nets,
+       the fewest payments that square everyone, and a Copy for WhatsApp button. Nothing moves and the
+       night stays open; closing the panel brings the operator back to the table. */
+
+.cashout-panel {
+  overflow: hidden;
+  padding: calc(var(--u) * 14) calc(var(--u) * 28) calc(var(--u) * 16);
+  gap: calc(var(--u) * 10);
+}
+
+.cashout-panel .btn-copy {
+  min-height: calc(var(--u) * 52);
+}
+
+.cashout-sum {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 28);
+  flex-wrap: wrap;
+}
+
+.cashout-sum .label {
+  font-size: calc(var(--u) * 26);
+  flex: 1;
+  min-width: 0;
+}
+
+.cashout-note {
+  margin: 0;
+  font-size: calc(var(--u) * 24);
+  font-weight: 600;
+}
+
+.cashout-copied {
+  color: var(--go);
+}
+
+/* Narrow pane: stack table over "Who Pays Whom", one scrollbar on the whole body.
+   Wide pane (TV / full-screen): the table and "Who Pays Whom" sit side by side so a long roster does not push
+   the transfer list under the fold. */
+.cashout-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 16);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cashout-table-wrap {
+  min-width: 0;
+}
+
+.cashout-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(var(--u) * 26);
+  font-weight: 600;
+}
+
+
+.cashout-table caption {
+  caption-side: top;
+}
+
+.cashout-table thead th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--muted);
+  padding: calc(var(--u) * 6) calc(var(--u) * 10);
+  border-bottom: var(--hair) solid var(--line);
+  white-space: nowrap;
+}
+
+.cashout-table .c-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cashout-table tbody th,
+.cashout-table tbody td {
+  padding: calc(var(--u) * 6) calc(var(--u) * 10);
+  border-bottom: var(--hair) solid var(--line);
+  vertical-align: middle;
+}
+
+.cashout-table tbody th.c-name {
+  font-weight: 600;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cashout-table .co-name {
+  vertical-align: middle;
+  margin-left: calc(var(--u) * 10);
+}
+
+.cashout-table .co-tag {
+  display: inline-block;
+  margin-left: calc(var(--u) * 10);
+  padding: 0 calc(var(--u) * 8);
+  border-radius: var(--r);
+  border: var(--hair) solid var(--line);
+  color: var(--muted);
+  font-size: calc(var(--u) * 18);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
+.cashout-table .is-out {
+  color: var(--muted);
+}
+
+.cashout-table .co-share {
+  color: var(--muted);
+}
+
+.cashout-pays {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 8);
+  min-height: 0;
+}
+
+.cashout-pays .h3 {
+  margin: 0;
+  font-size: calc(var(--u) * 26);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.co-pays {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 8);
+}
+
+.co-pay-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: calc(var(--u) * 14);
+  padding: calc(var(--u) * 8) calc(var(--u) * 14);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--r);
+  background: var(--ground);
+  font-size: calc(var(--u) * 26);
+  font-weight: 600;
+}
+
+.co-pay-text {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  min-width: 0;
+}
+
+.co-pay-who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.co-pay-arrow {
+  color: var(--muted);
+  flex: none;
+}
+
+.co-pay-amt {
+  font-size: calc(var(--u) * 30);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* the rule-note at the foot of the panel sits outside the scroll area so it is always in view and does not steal space */
+.cashout-foot {
+  flex: none;
+  margin: 0;
+  font-size: calc(var(--u) * 22);
 }

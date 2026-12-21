@@ -460,7 +460,7 @@
 
   function editBlinds(root, night, a) {
     var table = schema.cleanBlinds(a.blinds);
-    if (!table) return err('BAD_BLINDS', 'The blind table needs at least one level, each with whole numbers above 0 for both blinds.');
+    if (!table) return err('BAD_BLINDS', 'The blind table needs at least one level, each with positive numbers for both blinds.');
     var order = schema.blindOrderProblem(table);
     if (order) return err('BAD_BLINDS', order);
     var clock = liveClock(night, a.at); // catch up on the old table first: that is what the elapsed time was spent on

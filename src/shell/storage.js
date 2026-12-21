@@ -437,10 +437,15 @@
   }
 
   // address: the page address the data was first saved under ('' until the first start-up); Settings warns if it changes
-  var PREF_DEFAULTS = { tvMarginPct: 0, soundOn: true, address: '', lastBackupAt: 0 };
+  // theme: the name of the colour theme (theme.js owns the list); an unknown name is the default
+  var PREF_DEFAULTS = { tvMarginPct: 0, soundOn: true, address: '', lastBackupAt: 0, theme: 'noir' };
+
+  function validTheme(name) {
+    return !!(PN.theme && PN.theme.valid(name));
+  }
 
   function loadPrefs() {
-    var out = { tvMarginPct: PREF_DEFAULTS.tvMarginPct, soundOn: PREF_DEFAULTS.soundOn, address: PREF_DEFAULTS.address, lastBackupAt: PREF_DEFAULTS.lastBackupAt };
+    var out = { tvMarginPct: PREF_DEFAULTS.tvMarginPct, soundOn: PREF_DEFAULTS.soundOn, address: PREF_DEFAULTS.address, lastBackupAt: PREF_DEFAULTS.lastBackupAt, theme: PREF_DEFAULTS.theme };
     try {
       var x = JSON.parse(getItem(KEY_PREFS) || 'null');
       if (x && typeof x === 'object') {
@@ -448,6 +453,7 @@
         if (typeof x.soundOn === 'boolean') out.soundOn = x.soundOn;
         if (typeof x.address === 'string' && x.address.length <= 500) out.address = x.address;
         if (Number.isSafeInteger(x.lastBackupAt) && x.lastBackupAt >= 0) out.lastBackupAt = x.lastBackupAt;
+        if (validTheme(x.theme)) out.theme = x.theme;
       }
     } catch (e) {
       /* defaults */
@@ -456,7 +462,7 @@
   }
 
   function savePrefs(prefs) {
-    return setItem(KEY_PREFS, JSON.stringify({ tvMarginPct: prefs.tvMarginPct, soundOn: prefs.soundOn, address: typeof prefs.address === 'string' ? prefs.address : '', lastBackupAt: Number.isSafeInteger(prefs.lastBackupAt) && prefs.lastBackupAt >= 0 ? prefs.lastBackupAt : 0 }));
+    return setItem(KEY_PREFS, JSON.stringify({ tvMarginPct: prefs.tvMarginPct, soundOn: prefs.soundOn, address: typeof prefs.address === 'string' ? prefs.address : '', lastBackupAt: Number.isSafeInteger(prefs.lastBackupAt) && prefs.lastBackupAt >= 0 ? prefs.lastBackupAt : 0, theme: validTheme(prefs.theme) ? prefs.theme : PREF_DEFAULTS.theme }));
   }
 
   /**
