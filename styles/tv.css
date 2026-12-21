@@ -3702,3 +3702,193 @@ main {
     transform: none;
   }
 }
+
+/* ---- Cash Out panel (live preview from the open night): one table of chips, shares, payouts and nets,
+       the fewest payments that square everyone, and a Copy for WhatsApp button. Nothing moves and the
+       night stays open; closing the panel brings the operator back to the table. */
+
+.cashout-panel {
+  overflow: hidden;
+  padding: calc(var(--u) * 14) calc(var(--u) * 28) calc(var(--u) * 16);
+  gap: calc(var(--u) * 10);
+}
+
+.cashout-panel .btn-copy {
+  min-height: calc(var(--u) * 52);
+}
+
+.cashout-sum {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 28);
+  flex-wrap: wrap;
+}
+
+.cashout-sum .label {
+  font-size: calc(var(--u) * 26);
+  flex: 1;
+  min-width: 0;
+}
+
+.cashout-note {
+  margin: 0;
+  font-size: calc(var(--u) * 24);
+  font-weight: 600;
+}
+
+.cashout-copied {
+  color: var(--go);
+}
+
+/* Narrow pane: stack table over "Who Pays Whom", one scrollbar on the whole body.
+   Wide pane (TV / full-screen): the table and "Who Pays Whom" sit side by side so a long roster does not push
+   the transfer list under the fold. */
+.cashout-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 16);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cashout-table-wrap {
+  min-width: 0;
+}
+
+.cashout-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(var(--u) * 26);
+  font-weight: 600;
+}
+
+
+.cashout-table caption {
+  caption-side: top;
+}
+
+.cashout-table thead th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--muted);
+  padding: calc(var(--u) * 6) calc(var(--u) * 10);
+  border-bottom: var(--hair) solid var(--line);
+  white-space: nowrap;
+}
+
+.cashout-table .c-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cashout-table tbody th,
+.cashout-table tbody td {
+  padding: calc(var(--u) * 6) calc(var(--u) * 10);
+  border-bottom: var(--hair) solid var(--line);
+  vertical-align: middle;
+}
+
+.cashout-table tbody th.c-name {
+  font-weight: 600;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cashout-table .co-name {
+  vertical-align: middle;
+  margin-left: calc(var(--u) * 10);
+}
+
+.cashout-table .co-tag {
+  display: inline-block;
+  margin-left: calc(var(--u) * 10);
+  padding: 0 calc(var(--u) * 8);
+  border-radius: var(--r);
+  border: var(--hair) solid var(--line);
+  color: var(--muted);
+  font-size: calc(var(--u) * 18);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
+.cashout-table .is-out {
+  color: var(--muted);
+}
+
+.cashout-table .co-share {
+  color: var(--muted);
+}
+
+.cashout-pays {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 8);
+  min-height: 0;
+}
+
+.cashout-pays .h3 {
+  margin: 0;
+  font-size: calc(var(--u) * 26);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.co-pays {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 8);
+}
+
+.co-pay-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: calc(var(--u) * 14);
+  padding: calc(var(--u) * 8) calc(var(--u) * 14);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--r);
+  background: var(--ground);
+  font-size: calc(var(--u) * 26);
+  font-weight: 600;
+}
+
+.co-pay-text {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  min-width: 0;
+}
+
+.co-pay-who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.co-pay-arrow {
+  color: var(--muted);
+  flex: none;
+}
+
+.co-pay-amt {
+  font-size: calc(var(--u) * 30);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* the rule-note at the foot of the panel sits outside the scroll area so it is always in view and does not steal space */
+.cashout-foot {
+  flex: none;
+  margin: 0;
+  font-size: calc(var(--u) * 22);
+}

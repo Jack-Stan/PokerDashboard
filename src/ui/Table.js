@@ -28,6 +28,7 @@
       AddPlayer: PN.ui.AddPlayer,
       PhotoPanel: PN.ui.PhotoPanel,
       LedgerDrawer: PN.ui.LedgerDrawer,
+      CashOut: PN.ui.CashOut,
       StatusBar: PN.ui.StatusBar,
       ReopenBanner: PN.ui.ReopenBanner,
     },
@@ -214,6 +215,7 @@
       '<Transition name="panel">' +
       '<AddPlayer v-if="panel && panel.kind === \'add\'" @close="closePanel" />' +
       '<LedgerDrawer v-else-if="panel && panel.kind === \'ledger\'" @close="closePanel" />' +
+      '<CashOut v-else-if="panel && panel.kind === \'cashout\'" @close="closePanel" />' +
       '<ChipEditor v-else-if="panel && panel.kind === \'chips\'" :key="panel.playerId" :player-id="panel.playerId" @close="closePanel" />' +
       '<PhotoPanel v-else-if="panel && panel.kind === \'photo\'" :key="panel.playerId" :player-id="panel.playerId" @close="closePanel" />' +
       '<BlindsPanel v-else-if="panel && panel.kind === \'blinds\'" @close="closePanel" />' +
@@ -226,6 +228,7 @@
       '<div class="table-controls" role="group" aria-label="Table controls">' +
       '<button class="btn btn-bar btn-add" type="button" :aria-pressed="!!panel && panel.kind === \'add\' ? \'true\' : \'false\'" data-panel="add" @click="toggle(\'add\')">Add Player</button>' +
       '<button class="btn btn-bar" type="button" :aria-pressed="!!panel && panel.kind === \'ledger\' ? \'true\' : \'false\'" data-panel="ledger" @click="toggle(\'ledger\')">Ledger</button>' +
+      '<button class="btn btn-bar" type="button" :aria-pressed="!!panel && panel.kind === \'cashout\' ? \'true\' : \'false\'" data-panel="cashout" @click="toggle(\'cashout\')">Cash Out</button>' +
       '<button class="btn btn-bar btn-close" type="button" data-act="close-night" @click="closeNight">Close Night</button>' +
       '</div>' +
       '</div>' +
